@@ -1,0 +1,20 @@
+# Local toolchain / scratch
+.tools/
+.tmp/
+*.log
+
+# Android native & HAL build trees
+android/build-*/
+android/build/
+android/native/build*/
+android/fx/build*/
+android/app/build/
+android/app/.gradle/
+android/.gradle/
+android/local.properties
+android/app/local.properties
+
+# Python / misc
+__pycache__/
+*.pyc
+.DS_Store

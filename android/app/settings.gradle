@@ -1,0 +1,20 @@
+// Root Gradle project for the EasyEffects Android control app.
+// Kept under android/app so the CMake-based native builds in android/native
+// and android/fx stay outside the Gradle project tree.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'easyeffects'

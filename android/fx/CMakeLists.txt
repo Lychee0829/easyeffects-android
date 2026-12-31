@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.18)
+project(easyeffects_hal LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+# Default to an optimized build: configure without CMAKE_BUILD_TYPE previously
+# left clang at -O0, which made the live effect chain far too slow on device.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+set(EE_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../native ${CMAKE_CURRENT_BINARY_DIR}/native)
+
+add_library(easyeffects_hal SHARED src/ee_hal.cpp)
+target_include_directories(easyeffects_hal PRIVATE include src)
+target_compile_options(easyeffects_hal PRIVATE -Wall -Wextra -Wno-unused-parameter -fvisibility=hidden)
+if(ANDROID)
+    target_link_libraries(easyeffects_hal PRIVATE ee log)
+else()
+    target_link_libraries(easyeffects_hal PRIVATE ee)
+endif()
+
+if(NOT ANDROID)
+    option(EE_BUILD_HAL_TESTS "Build host-side HAL simulation test" ON)
+    if(EE_BUILD_HAL_TESTS)
+        enable_testing()
+        add_executable(ee_hal_test tests/hal_test.cpp)
+        target_include_directories(ee_hal_test PRIVATE include src)
+        target_link_libraries(ee_hal_test PRIVATE easyeffects_hal)
+        add_test(NAME ee_hal_test COMMAND ee_hal_test)
+    endif()
+endif()
